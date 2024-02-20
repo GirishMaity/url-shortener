@@ -1,21 +1,21 @@
 const mongoose = require("mongoose");
+const { Schema } = mongoose;
+const base64url = require("base64url");
+const crypto = require("crypto");
 
-const urlSchema = new mongoose.Schema(
-  {
-    shortId: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    redirectURL: {
-      type: String,
-      required: true,
-    },
-    visitHistory: [{ timestamp: { type: Number } }],
-  },
-  { timestamps: true }
-);
+const urlSchema = new Schema({
+  _id: { type: String },
+  url: { type: String, required: true },
+  created_at: { type: Date, default: Date.now },
+});
 
-const URL = mongoose.model("url", urlSchema);
+urlSchema.pre("save", function (next) {
+  if (!this._id) {
+    this._id = base64url(crypto.randomBytes(6));
+  }
+  next();
+});
+
+const URL = mongoose.model("URL", urlSchema);
 
 module.exports = URL;
